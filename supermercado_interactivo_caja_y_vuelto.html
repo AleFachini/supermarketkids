@@ -1,0 +1,2540 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supermercado Interactivo — Caja y Vuelto</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --danger: #dc2626;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.4;
+      padding: 16px;
+    }
+
+    .app {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+    }
+
+    .brand h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .role-switch {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .role-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+
+    .role-btn:hover:not(.active) {
+      color: var(--text);
+      background: rgba(15, 23, 42, 0.04);
+    }
+
+    .role-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+      border-color: var(--success);
+    }
+
+    .btn-success:hover {
+      background: #15803d;
+      border-color: #15803d;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .btn:hover {
+      background: #eef2f7;
+      border-color: #cbd5e1;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+    }
+
+    /* Top Zone: Cashier + Products */
+    .top-grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .hint-badge {
+      font-size: 0.75rem;
+      color: var(--muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    /* Cashier Panel */
+    .cashier-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .cashier-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .cashier-avatar {
+      width: 82px;
+      height: 82px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 100%);
+      border: 2px solid #bfdbfe;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      transition: transform 0.25s ease;
+    }
+
+    .cashier-avatar.celebrate {
+      transform: scale(1.06);
+      border-color: var(--success);
+      background: linear-gradient(135deg, #dcfce7 0%, #f0fdf4 100%);
+    }
+
+    .speech-bubble {
+      position: relative;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      color: var(--text);
+      flex: 1;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+    }
+
+    .speech-bubble.status-success {
+      background: var(--success-soft);
+      border-color: #86efac;
+      color: #14532d;
+    }
+
+    .speech-bubble.status-warn {
+      background: var(--warning-soft);
+      border-color: #fcd34d;
+      color: #78350f;
+    }
+
+    .change-tray {
+      background: var(--surface-alt);
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 12px;
+      min-height: 84px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .change-tray-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .change-amount {
+      color: var(--success);
+      font-size: 0.85rem;
+    }
+
+    .change-bills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      min-height: 36px;
+    }
+
+    .empty-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    /* Product Shelf */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+      gap: 10px;
+    }
+
+    .product-card {
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    .product-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.1);
+    }
+
+    .product-card:active {
+      cursor: grabbing;
+      transform: scale(0.97);
+    }
+
+    .product-emoji {
+      font-size: 2rem;
+      line-height: 1.1;
+    }
+
+    .product-name {
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .product-price {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .product-card.readonly {
+      cursor: default;
+      background: #ffffff;
+      border-style: solid;
+    }
+
+    .product-card.readonly:hover {
+      transform: none;
+      border-color: var(--border);
+      box-shadow: none;
+    }
+
+    .customer-order-summary {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .customer-order-summary strong {
+      color: var(--text);
+    }
+
+    .bar-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .hint-pill {
+      margin-right: auto;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #78350f;
+      background: var(--warning-soft);
+      border: 1px solid #fcd34d;
+      padding: 6px 10px;
+      border-radius: 10px;
+    }
+
+    /* Center Zone: Checkout Bar */
+    .bar-card {
+      border: 2px solid var(--border);
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+
+    .bar-card.drag-over {
+      border-color: var(--primary);
+      background: #f0f7ff;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    .bar-card.paid-flash {
+      border-color: var(--success);
+      background: #f0fdf4;
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.15);
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-value.total { color: var(--text); }
+    .stat-value.paid { color: var(--primary); }
+    .stat-value.remaining { color: var(--warning); }
+    .stat-value.done { color: var(--success); }
+
+    .dropzones-stack {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .dropzone {
+      min-height: 128px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #f8fafc,
+        #f8fafc 12px,
+        #f1f5f9 12px,
+        #f1f5f9 24px
+      );
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: center;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+
+    .dropzone.drag-over {
+      border-color: var(--primary);
+      background: #eff6ff;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    .dropzone-money.drag-over,
+    .dropzone-change.drag-over {
+      border-color: var(--success);
+      background: #f0fdf4;
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.12);
+    }
+
+    .dropzone-money.showing-change {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+
+    .dropzone-change {
+      margin-top: 12px;
+      min-height: 112px;
+    }
+
+    .dropzone-placeholder {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dropzone-placeholder[hidden] {
+      display: none;
+    }
+
+    .dropzone-title {
+      font-size: 1.85rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      line-height: 1.1;
+      user-select: none;
+    }
+
+    .dropzone-placeholder strong {
+      color: var(--text);
+    }
+
+    .dragging {
+      opacity: 0.55;
+      transform: scale(0.96);
+    }
+
+    .drag-ghost {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(1.04);
+      opacity: 0.92;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+      transition: none !important;
+    }
+
+    .feedback-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      cursor: pointer;
+      animation: fadeIn 0.16s ease-out;
+    }
+
+    .feedback-overlay-card {
+      background: #ffffff;
+      border: 3px solid var(--warning);
+      border-radius: 20px;
+      padding: 26px 32px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      animation: popIn 0.2s ease-out;
+    }
+
+    .feedback-overlay-icon {
+      font-size: 2.6rem;
+      line-height: 1;
+    }
+
+    .feedback-overlay-title {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #92400e;
+      letter-spacing: 0.02em;
+    }
+
+    .feedback-overlay-sub {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .bar-lanes {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bar-lane {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lane-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      min-width: 78px;
+    }
+
+    .bar-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      cursor: pointer;
+      animation: popIn 0.2s ease-out;
+      transition: transform 0.15s, border-color 0.15s, opacity 0.35s;
+    }
+
+    .bar-chip:hover {
+      border-color: var(--danger);
+      transform: translateY(-1px);
+    }
+
+    .bar-chip.readonly {
+      cursor: default;
+    }
+
+    .bar-chip.readonly:hover {
+      border-color: #cbd5e1;
+      transform: none;
+    }
+
+    .lane-label.change-label {
+      color: var(--success);
+      min-width: auto;
+    }
+
+    .bar-chip .chip-price {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .bar-chip .chip-remove {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+
+    .bar-chip.fading,
+    .bill-token.fading {
+      opacity: 0;
+      transform: scale(0.75) translateY(-10px);
+    }
+
+    /* Bills styling */
+    .bill-token {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+      border: 2px solid rgba(15, 23, 42, 0.16);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+      user-select: none;
+      animation: popIn 0.22s ease-out;
+      transition: transform 0.15s, opacity 0.35s, box-shadow 0.15s;
+    }
+
+    .bill-0 {
+      background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%);
+      color: #4c1d95;
+      border-color: #7c3aed;
+    }
+
+    .bill-1000 {
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      color: #78350f;
+      border-color: #f59e0b;
+    }
+
+    .bill-2000 {
+      background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);
+      color: #831843;
+      border-color: #ec4899;
+    }
+
+    .bill-10000 {
+      background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+      color: #0c4a6e;
+      border-color: #0284c7;
+    }
+
+    .bill-20000 {
+      background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+      color: #14532d;
+      border-color: #16a34a;
+    }
+
+    .bill-token.mini {
+      padding: 4px 9px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    /* Bottom Zone: Player Wallet */
+    .wallet-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .wallet-grid.cashier-mode {
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .wallet-bill {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 14px;
+      border-radius: 14px;
+      cursor: grab;
+      user-select: none;
+      border: 2px solid transparent;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.07);
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.2s;
+    }
+
+    .wallet-bill:hover:not(.disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+    }
+
+    .wallet-bill:active:not(.disabled) {
+      cursor: grabbing;
+      transform: scale(0.97);
+    }
+
+    .wallet-bill.disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      filter: grayscale(0.5);
+    }
+
+    .wallet-bill-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+
+    .wallet-bill-amount {
+      font-size: 1.35rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .wallet-bill-qty {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.7);
+      padding: 2px 8px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .wallet-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .wallet-balance {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .app-footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding: 6px 8px 12px;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.84);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* Landscape compacto (celulares o tablets apaisados con poca altura) */
+    @media (orientation: landscape) and (max-height: 540px) {
+      body {
+        padding: 10px;
+      }
+      .app {
+        gap: 10px;
+      }
+      .card,
+      .topbar {
+        padding: 10px 12px;
+      }
+      .dropzone,
+      .dropzone-change {
+        min-height: 88px;
+        padding: 10px;
+      }
+    }
+
+    /* Portrait (navegador móvil vertical) y pantallas angostas */
+    @media (orientation: portrait), (max-width: 820px) {
+      body {
+        padding: 10px;
+      }
+      .app {
+        gap: 12px;
+      }
+      .topbar {
+        padding: 12px;
+      }
+      .topbar-actions {
+        width: 100%;
+      }
+      .role-switch {
+        width: 100%;
+      }
+      .role-btn {
+        flex: 1;
+        justify-content: center;
+        min-height: 38px;
+      }
+      .btn {
+        min-height: 38px;
+      }
+      .card {
+        padding: 12px;
+      }
+      .top-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .cashier-avatar {
+        width: 68px;
+        height: 68px;
+      }
+      .cashier-avatar svg {
+        width: 64px;
+        height: 64px;
+      }
+      .stats-strip {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .stat-box {
+        padding: 8px 10px;
+      }
+      .stat-label {
+        font-size: 0.68rem;
+      }
+      .stat-value {
+        font-size: 1.08rem;
+      }
+      .dropzones-stack {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .dropzone,
+      .dropzone-change {
+        min-height: 96px;
+        padding: 10px 12px;
+      }
+      .dropzone-title {
+        font-size: 1.4rem;
+      }
+      .product-grid {
+        grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+        gap: 8px;
+      }
+      .wallet-grid,
+      .wallet-grid.cashier-mode {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      .wallet-grid.cashier-mode .bill-0 {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+      }
+      .wallet-bill {
+        padding: 10px 12px;
+      }
+      .wallet-bill-amount {
+        font-size: 1.18rem;
+      }
+      .bar-actions {
+        justify-content: stretch;
+      }
+      .bar-actions .btn {
+        flex: 1;
+        justify-content: center;
+      }
+      .hint-pill {
+        width: 100%;
+        margin-right: 0;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .stats-strip {
+        grid-template-columns: 1fr;
+      }
+      .product-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" id="brandIcon" aria-hidden="true">🛒</div>
+        <div>
+          <h1>Supermercado Interactivo</h1>
+          <p id="brandSubtitle">Arrastrá productos y billetes a la barra central para comprar y recibir vuelto</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="role-switch" role="group" aria-label="Elegir rol">
+          <button type="button" class="role-btn active" id="btnRoleClient" aria-pressed="true">🧑 Soy Cliente</button>
+          <button type="button" class="role-btn" id="btnRoleCashier" aria-pressed="false">🏪 Soy Cajero</button>
+        </div>
+        <button type="button" class="btn" id="btnSound" aria-pressed="true">🔊 Sonido: ON</button>
+        <button type="button" class="btn" id="btnClearBar">🧹 Vaciar barra</button>
+        <button type="button" class="btn btn-primary" id="btnRefill">💵 Recargar billetera</button>
+      </div>
+    </header>
+
+    <!-- ZONA 1: PERSONAJE (VENDEDOR O CLIENTE) + GÓNDOLA / PEDIDO -->
+    <section class="top-grid" aria-label="Mostrador y productos">
+      <div class="card cashier-card">
+        <div>
+          <div class="section-header">
+            <span class="section-title" id="npcTitle">Vendedor / Cajero</span>
+            <span class="hint-badge" id="salesCounter">Compras: 0</span>
+          </div>
+          <div class="cashier-top">
+            <div class="cashier-avatar" id="cashierAvatar" aria-hidden="true">
+              <!-- Figura SVG del vendedor de supermercado (Modo Cliente) -->
+              <svg id="svgCashier" viewBox="0 0 100 100" width="78" height="78" xmlns="http://www.w3.org/2000/svg">
+                <!-- Gorra de supermercado -->
+                <path d="M24 34 C24 18, 76 18, 76 34 Z" fill="#2563eb"/>
+                <rect x="20" y="31" width="60" height="7" rx="3.5" fill="#1d4ed8"/>
+                <circle cx="50" cy="24" r="4" fill="#ffffff"/>
+                <!-- Cabeza -->
+                <circle cx="50" cy="48" r="19" fill="#fed7aa"/>
+                <!-- Ojos -->
+                <circle cx="43" cy="46" r="2.4" fill="#1e293b"/>
+                <circle cx="57" cy="46" r="2.4" fill="#1e293b"/>
+                <!-- Mejillas -->
+                <circle cx="38" cy="51" r="2.6" fill="#fda4af" opacity="0.7"/>
+                <circle cx="62" cy="51" r="2.6" fill="#fda4af" opacity="0.7"/>
+                <!-- Sonrisa -->
+                <path id="cashierMouth" d="M43 54 Q50 61 57 54" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Cuerpo y delantal -->
+                <path d="M20 96 C20 72, 80 72, 80 96 Z" fill="#16a34a"/>
+                <path d="M36 74 L64 74 L68 96 L32 96 Z" fill="#ffffff"/>
+                <rect x="42" y="81" width="16" height="9" rx="2" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+              </svg>
+              <!-- Figura SVG del cliente (Modo Cajero) -->
+              <svg id="svgCustomer" viewBox="0 0 100 100" width="78" height="78" xmlns="http://www.w3.org/2000/svg" style="display: none;">
+                <!-- Cabello -->
+                <path d="M27 46 C27 22, 73 22, 73 46 C68 34, 32 34, 27 46 Z" fill="#7c2d12"/>
+                <circle cx="33" cy="36" r="8" fill="#7c2d12"/>
+                <circle cx="67" cy="36" r="8" fill="#7c2d12"/>
+                <!-- Cabeza -->
+                <circle cx="50" cy="48" r="19" fill="#fde68a"/>
+                <!-- Flequillo -->
+                <path d="M32 40 Q50 28 68 40 Q50 35 32 40 Z" fill="#7c2d12"/>
+                <!-- Ojos -->
+                <circle cx="43" cy="46" r="2.4" fill="#1e293b"/>
+                <circle cx="57" cy="46" r="2.4" fill="#1e293b"/>
+                <!-- Mejillas -->
+                <circle cx="38" cy="51" r="2.6" fill="#fda4af" opacity="0.7"/>
+                <circle cx="62" cy="51" r="2.6" fill="#fda4af" opacity="0.7"/>
+                <!-- Sonrisa -->
+                <path id="customerMouth" d="M43 54 Q50 61 57 54" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Remera y bolsa de compras -->
+                <path d="M20 96 C20 72, 80 72, 80 96 Z" fill="#f59e0b"/>
+                <path d="M42 73 Q50 81 58 73" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+                <rect x="64" y="80" width="14" height="14" rx="2.5" fill="#2563eb"/>
+                <path d="M67 80 C67 74, 75 74, 75 80" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="speech-bubble" id="cashierMessage" role="status" aria-live="polite">
+              ¡Hola! Arrastrá productos a la barra central para empezar.
+            </div>
+          </div>
+        </div>
+
+        <div class="change-tray" aria-label="Bandeja de billetes">
+          <div class="change-tray-header">
+            <span id="trayTitle">Vuelto del vendedor</span>
+            <span class="change-amount" id="changeTotalLabel"></span>
+          </div>
+          <div class="change-bills" id="changeBills">
+            <span class="empty-note">Todavía no hay vuelto pendiente.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <span class="section-title" id="productsTitle">Productos básicos</span>
+          <span class="hint-badge" id="productsHint">Arrastrá o hacé clic</span>
+        </div>
+        <div class="product-grid" id="productGrid"></div>
+        <div class="customer-order-summary" id="customerOrderSummary" hidden>
+          <span id="customerOrderText"></span>
+          <button type="button" class="btn" id="btnNextCustomer">🔄 Otro cliente</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ZONA 2: BARRA CENTRAL (PRODUCTOS + BILLETES / VUELTO) -->
+    <section class="card bar-card" id="checkoutBar" aria-label="Barra central de compra y pago">
+      <div class="section-header">
+        <span class="section-title" id="barTitle">Barra central — Mostrador de caja</span>
+        <span class="hint-badge" id="barHint">Soltá aquí productos y billetes</span>
+      </div>
+
+      <div class="stats-strip">
+        <div class="stat-box">
+          <span class="stat-label" id="statLabel1">Total productos</span>
+          <span class="stat-value total" id="statTotal">$0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label" id="statLabel2">Pagado en barra</span>
+          <span class="stat-value paid" id="statPaid">$0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label" id="statLabel3">Falta pagar</span>
+          <span class="stat-value remaining" id="statRemaining">$0</span>
+        </div>
+      </div>
+
+      <div class="dropzones-stack">
+        <div class="dropzone dropzone-products" id="productsDropzone" aria-label="Zona de productos">
+          <div class="dropzone-placeholder" id="productsPlaceholder">
+            <span class="dropzone-title">PRODUCTOS</span>
+            <span>Arrastrá <strong>productos</strong> aquí para sumar el total.</span>
+          </div>
+          <div class="bar-lane" id="barProductsLane" hidden></div>
+        </div>
+
+        <div class="dropzone dropzone-money" id="moneyDropzone" aria-label="Zona de dinero">
+          <div class="dropzone-placeholder" id="moneyPlaceholder">
+            <span class="dropzone-title">DINERO</span>
+            <span>Arrastrá <strong>billetes</strong> aquí para pagar.</span>
+          </div>
+          <div class="bar-lane" id="barBillsLane" hidden></div>
+        </div>
+      </div>
+
+      <div class="dropzone dropzone-change" id="changeDropzone" aria-label="Zona de vuelto" hidden>
+        <div class="dropzone-placeholder" id="changePlaceholder">
+          <span class="dropzone-title">VUELTO</span>
+          <span>Arrastrá los <strong>billetes de tu caja</strong> aquí para armar el vuelto, o elegí <strong>🎯 $0 (Pago justo)</strong> si no hay vuelto.</span>
+        </div>
+        <div class="bar-lane" id="barChangeLane" hidden></div>
+      </div>
+
+      <div class="bar-actions" id="barActions" hidden>
+        <span class="hint-pill" id="cashierHintPill" hidden></span>
+        <button type="button" class="btn" id="btnCashierHint">💡 Ver pista</button>
+        <button type="button" class="btn btn-success" id="btnSubmitChange">✅ Entregar vuelto</button>
+      </div>
+    </section>
+
+    <!-- ZONA 3: BILLETERA / CAJA REGISTRADORA -->
+    <section class="card" aria-label="Billetera o caja registradora">
+      <div class="section-header">
+        <span class="section-title" id="walletTitle">Tu billetera (denominaciones válidas)</span>
+        <div class="wallet-meta">
+          <span class="wallet-balance" id="walletBalance">Saldo: $0</span>
+          <span class="hint-badge">Solo $1.000 · $2.000 · $10.000 · $20.000</span>
+        </div>
+      </div>
+      <div class="wallet-grid" id="walletGrid"></div>
+    </section>
+
+    <footer class="app-footer">Rights and Authory Alejandro Fachini Colombo 2027</footer>
+  </div>
+
+  <!-- OVERLAY DE VUELTO INCORRECTO -->
+  <div class="feedback-overlay" id="wrongChangeOverlay" role="alertdialog" aria-modal="true" aria-labelledby="wrongChangeTitle" hidden>
+    <div class="feedback-overlay-card">
+      <span class="feedback-overlay-icon" aria-hidden="true">🤔</span>
+      <div class="feedback-overlay-title" id="wrongChangeTitle">¡ESE VUELTO NO ES EL CORRECTO!</div>
+      <div class="feedback-overlay-sub">Hacé clic en cualquier lugar para cerrar y revisar los billetes.</div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // Catálogo de productos básicos (precios múltiplos de $1.000 para garantizar vuelto exacto)
+      const PRODUCTS = [
+        { id: 'manzana', name: 'Manzanas', emoji: '🍎', price: 1000 },
+        { id: 'pan',     name: 'Pan fresco', emoji: '🥖', price: 1000 },
+        { id: 'leche',   name: 'Leche', emoji: '🥛', price: 2000 },
+        { id: 'banana',  name: 'Bananas', emoji: '🍌', price: 2000 },
+        { id: 'huevos',  name: 'Huevos x12', emoji: '🥚', price: 3000 },
+        { id: 'queso',   name: 'Queso', emoji: '🧀', price: 4000 },
+        { id: 'aceite',  name: 'Aceite', emoji: '🫒', price: 4000 },
+        { id: 'pollo',   name: 'Pollo', emoji: '🍗', price: 5000 },
+        { id: 'carne',   name: 'Carne', emoji: '🥩', price: 8000 },
+        { id: 'yerba',   name: 'Yerba', emoji: '🧉', price: 3000 }
+      ];
+
+      // Denominaciones válidas estrictas (ordenadas de menor a mayor para mostrar)
+      const DENOMINATIONS = [1000, 2000, 10000, 20000];
+      const INITIAL_WALLET = {
+        1000: 5,
+        2000: 4,
+        10000: 3,
+        20000: 2
+      };
+      const INITIAL_REGISTER = {
+        1000: 10,
+        2000: 8,
+        10000: 5,
+        20000: 3
+      };
+
+      // Estado central de la aplicación
+      const state = {
+        role: 'client', // 'client' | 'cashier'
+        // Estado Modo Cliente
+        barProducts: [], // [{ uid, id, name, emoji, price }]
+        barBills: [],    // [{ uid, denom }]
+        wallet: { ...INITIAL_WALLET },
+        lastChange: [],  // [10000, 2000, ...]
+        lastChangeAmount: null, // null si no hubo compra aún, 0 si fue pago exacto
+        showChangeInMoneyZone: false, // muestra el vuelto devuelto dentro del recuadro DINERO
+        salesCount: 0,
+        // Estado Modo Cajero
+        register: { ...INITIAL_REGISTER },
+        customerProducts: [], // [{ id, name, emoji, price }]
+        customerPayment: [],  // [20000, ...]
+        cashierChangeBills: [], // [{ uid, denom }]
+        exactPaymentSelected: false, // true si el jugador eligió "Pago justo ($0)"
+        cashierSalesCount: 0,
+        showCashierHint: false,
+        // Compartido
+        isProcessing: false,
+        soundEnabled: true,
+        nextUid: 1
+      };
+
+      // Referencias al DOM
+      const el = {
+        brandIcon: document.getElementById('brandIcon'),
+        brandSubtitle: document.getElementById('brandSubtitle'),
+        btnRoleClient: document.getElementById('btnRoleClient'),
+        btnRoleCashier: document.getElementById('btnRoleCashier'),
+        npcTitle: document.getElementById('npcTitle'),
+        svgCashier: document.getElementById('svgCashier'),
+        svgCustomer: document.getElementById('svgCustomer'),
+        cashierMouth: document.getElementById('cashierMouth'),
+        customerMouth: document.getElementById('customerMouth'),
+        trayTitle: document.getElementById('trayTitle'),
+        productsTitle: document.getElementById('productsTitle'),
+        productsHint: document.getElementById('productsHint'),
+        productGrid: document.getElementById('productGrid'),
+        customerOrderSummary: document.getElementById('customerOrderSummary'),
+        customerOrderText: document.getElementById('customerOrderText'),
+        btnNextCustomer: document.getElementById('btnNextCustomer'),
+        checkoutBar: document.getElementById('checkoutBar'),
+        barTitle: document.getElementById('barTitle'),
+        barHint: document.getElementById('barHint'),
+        statLabel1: document.getElementById('statLabel1'),
+        statLabel2: document.getElementById('statLabel2'),
+        statLabel3: document.getElementById('statLabel3'),
+        productsDropzone: document.getElementById('productsDropzone'),
+        productsPlaceholder: document.getElementById('productsPlaceholder'),
+        moneyDropzone: document.getElementById('moneyDropzone'),
+        moneyPlaceholder: document.getElementById('moneyPlaceholder'),
+        changeDropzone: document.getElementById('changeDropzone'),
+        changePlaceholder: document.getElementById('changePlaceholder'),
+        barProductsLane: document.getElementById('barProductsLane'),
+        barBillsLane: document.getElementById('barBillsLane'),
+        barChangeLane: document.getElementById('barChangeLane'),
+        barActions: document.getElementById('barActions'),
+        cashierHintPill: document.getElementById('cashierHintPill'),
+        btnCashierHint: document.getElementById('btnCashierHint'),
+        btnSubmitChange: document.getElementById('btnSubmitChange'),
+        statTotal: document.getElementById('statTotal'),
+        statPaid: document.getElementById('statPaid'),
+        statRemaining: document.getElementById('statRemaining'),
+        walletTitle: document.getElementById('walletTitle'),
+        walletGrid: document.getElementById('walletGrid'),
+        walletBalance: document.getElementById('walletBalance'),
+        cashierMessage: document.getElementById('cashierMessage'),
+        cashierAvatar: document.getElementById('cashierAvatar'),
+        changeBills: document.getElementById('changeBills'),
+        changeTotalLabel: document.getElementById('changeTotalLabel'),
+        salesCounter: document.getElementById('salesCounter'),
+        btnSound: document.getElementById('btnSound'),
+        btnClearBar: document.getElementById('btnClearBar'),
+        btnRefill: document.getElementById('btnRefill'),
+        wrongChangeOverlay: document.getElementById('wrongChangeOverlay')
+      };
+
+      // Formato de moneda local ($1.000)
+      function formatMoney(amount) {
+        return '$' + amount.toLocaleString('es-AR');
+      }
+
+      // Sonidos sintetizados con Web Audio API (sin archivos externos)
+      let audioCtx = null;
+      function playTone(freq, duration, type = 'sine', volume = 0.08, delay = 0) {
+        if (!state.soundEnabled) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const now = audioCtx.currentTime + delay;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (_) {
+          // Ignorar si el navegador bloquea el audio
+        }
+      }
+
+      function soundProduct() {
+        playTone(660, 0.09, 'triangle', 0.08);
+      }
+
+      function soundBill() {
+        playTone(440, 0.08, 'sine', 0.08);
+        playTone(554, 0.09, 'sine', 0.07, 0.05);
+      }
+
+      function soundRegister() {
+        playTone(523.25, 0.1, 'triangle', 0.1, 0);
+        playTone(659.25, 0.1, 'triangle', 0.1, 0.08);
+        playTone(1046.5, 0.22, 'triangle', 0.1, 0.16);
+      }
+
+      function soundWarn() {
+        playTone(220, 0.14, 'sawtooth', 0.05);
+      }
+
+      // Efecto confetti liviano con Canvas (sin librerías externas)
+      function launchConfetti() {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          return;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.setAttribute('aria-hidden', 'true');
+        canvas.style.position = 'fixed';
+        canvas.style.inset = '0';
+        canvas.style.width = '100%';
+        canvas.style.height = '100%';
+        canvas.style.pointerEvents = 'none';
+        canvas.style.zIndex = '10001';
+        document.body.appendChild(canvas);
+
+        const ctx = canvas.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.scale(dpr, dpr);
+
+        const colors = ['#2563eb', '#16a34a', '#f59e0b', '#ec4899', '#7c3aed', '#06b6d4', '#ef4444'];
+        const particles = [];
+        const origins = [
+          { x: w * 0.35, y: h * 0.55 },
+          { x: w * 0.65, y: h * 0.55 }
+        ];
+
+        for (let i = 0; i < 80; i++) {
+          const origin = origins[i % origins.length];
+          const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.4;
+          const speed = 6 + Math.random() * 9;
+          particles.push({
+            x: origin.x + (Math.random() - 0.5) * 40,
+            y: origin.y + (Math.random() - 0.5) * 20,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2,
+            size: 6 + Math.random() * 6,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rotation: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.25,
+            shape: Math.random() < 0.3 ? 'circle' : 'rect',
+            alpha: 1
+          });
+        }
+
+        const start = performance.now();
+        function tick(now) {
+          const elapsed = now - start;
+          ctx.clearRect(0, 0, w, h);
+
+          let alive = false;
+          for (const p of particles) {
+            p.vy += 0.28; // gravedad
+            p.vx *= 0.99; // resistencia del aire
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rotation += p.vRot;
+            if (elapsed > 1100) {
+              p.alpha = Math.max(0, p.alpha - 0.035);
+            }
+            if (p.alpha > 0 && p.y < h + 30) {
+              alive = true;
+              ctx.save();
+              ctx.globalAlpha = p.alpha;
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rotation);
+              ctx.fillStyle = p.color;
+              if (p.shape === 'circle') {
+                ctx.beginPath();
+                ctx.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
+                ctx.fill();
+              } else {
+                ctx.fillRect(-p.size / 2, -p.size * 0.3, p.size, p.size * 0.6);
+              }
+              ctx.restore();
+            }
+          }
+
+          if (alive && elapsed < 2200) {
+            requestAnimationFrame(tick);
+          } else {
+            canvas.remove();
+          }
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      // Algoritmo voraz para devolver vuelto con denominaciones válidas [20000, 10000, 2000, 1000]
+      function calculateChange(amount) {
+        const desc = [...DENOMINATIONS].sort((a, b) => b - a);
+        const bills = [];
+        let remaining = amount;
+        for (const denom of desc) {
+          while (remaining >= denom) {
+            bills.push(denom);
+            remaining -= denom;
+          }
+        }
+        return bills;
+      }
+
+      function getTotals() {
+        const total = state.barProducts.reduce((sum, p) => sum + p.price, 0);
+        const paid = state.barBills.reduce((sum, b) => sum + b.denom, 0);
+        const remaining = Math.max(0, total - paid);
+        return { total, paid, remaining };
+      }
+
+      function getCashierTotals() {
+        const total = state.customerProducts.reduce((sum, p) => sum + p.price, 0);
+        const paid = state.customerPayment.reduce((sum, d) => sum + d, 0);
+        const expectedChange = Math.max(0, paid - total);
+        const givenChange = state.cashierChangeBills.reduce((sum, b) => sum + b.denom, 0);
+        return { total, paid, expectedChange, givenChange };
+      }
+
+      function setCashierFeedback(text, tone = 'normal') {
+        el.cashierMessage.textContent = text;
+        el.cashierMessage.className = 'speech-bubble';
+        el.cashierAvatar.classList.remove('celebrate');
+        const activeMouth = state.role === 'client' ? el.cashierMouth : el.customerMouth;
+        if (tone === 'success') {
+          el.cashierMessage.classList.add('status-success');
+          el.cashierAvatar.classList.add('celebrate');
+          activeMouth.setAttribute('d', 'M41 53 Q50 63 59 53');
+        } else if (tone === 'warn') {
+          el.cashierMessage.classList.add('status-warn');
+          activeMouth.setAttribute('d', 'M44 56 Q50 53 56 56');
+        } else {
+          activeMouth.setAttribute('d', 'M43 54 Q50 61 57 54');
+        }
+      }
+
+      // Genera un pago realista del cliente usando solo denominaciones válidas [1000, 2000, 10000, 20000]
+      function generateCustomerPayment(total) {
+        const candidates = [];
+
+        // Opción de pago con un solo billete mayor al total
+        for (const d of DENOMINATIONS) {
+          if (d > total) {
+            candidates.push([d]);
+          }
+        }
+
+        // Opciones redondeando a múltiplos de $2.000, $10.000 o $20.000
+        const targets = [];
+        const next2k = Math.ceil((total + 1000) / 2000) * 2000;
+        if (next2k > total && next2k <= total + 4000) targets.push(next2k);
+        const next10k = Math.ceil((total + 1000) / 10000) * 10000;
+        if (next10k > total) targets.push(next10k);
+        const next20k = Math.ceil((total + 1000) / 20000) * 20000;
+        if (next20k > total) targets.push(next20k);
+
+        for (const t of targets) {
+          const bills = calculateChange(t);
+          // Evitar billetes redundantes (si quitando el billete más chico igual alcanza, no es realista)
+          const smallest = bills[bills.length - 1];
+          if (t - smallest < total) {
+            candidates.push(bills);
+          }
+        }
+
+        // 15% de probabilidad de pago exacto para practicar vuelto $0
+        if (Math.random() < 0.15 || candidates.length === 0) {
+          return calculateChange(total);
+        }
+
+        // Eliminar duplicados y elegir uno al azar
+        const unique = [];
+        const seen = new Set();
+        for (const c of candidates) {
+          const key = c.join(',');
+          if (!seen.has(key)) {
+            seen.add(key);
+            unique.push(c);
+          }
+        }
+        return unique[Math.floor(Math.random() * unique.length)];
+      }
+
+      // Nuevo cliente aleatorio en Modo Cajero
+      function startNewCustomer() {
+        if (state.isProcessing) return;
+
+        // Devolver a la caja cualquier billete que hubiera quedado sin entregar
+        for (const bill of state.cashierChangeBills) {
+          state.register[bill.denom] = (state.register[bill.denom] || 0) + 1;
+        }
+        state.cashierChangeBills = [];
+        state.exactPaymentSelected = false;
+        state.showCashierHint = false;
+
+        // Elegir entre 1 y 3 productos (con total <= $20.000 para facilitar el cálculo)
+        const count = 1 + Math.floor(Math.random() * 3);
+        const picked = [];
+        let sum = 0;
+        for (let i = 0; i < count; i++) {
+          const affordable = PRODUCTS.filter((p) => sum + p.price <= 20000);
+          const pool = affordable.length > 0 ? affordable : [PRODUCTS[0]];
+          const prod = pool[Math.floor(Math.random() * pool.length)];
+          picked.push({ ...prod });
+          sum += prod.price;
+        }
+
+        state.customerProducts = picked;
+        state.customerPayment = generateCustomerPayment(sum);
+
+        const { total, paid } = getCashierTotals();
+        setCashierFeedback(
+          `¡Hola! Llevo ${picked.length} ${picked.length === 1 ? 'producto' : 'productos'} por ${formatMoney(total)} y te pago con ${formatMoney(paid)}. ¿Me das el vuelto o es pago justo?`,
+          'normal'
+        );
+        render();
+      }
+
+      // Agregar producto a la barra (solo Modo Cliente)
+      function addProductToBar(productId) {
+        if (state.isProcessing || state.role !== 'client') return;
+        const product = PRODUCTS.find((p) => p.id === productId);
+        if (!product) return;
+
+        state.showChangeInMoneyZone = false;
+        state.barProducts.push({ ...product, uid: state.nextUid++ });
+        soundProduct();
+
+        const { total, remaining } = getTotals();
+        setCashierFeedback(
+          `Agregaste ${product.name}. Total: ${formatMoney(total)} (faltan ${formatMoney(remaining)}).`,
+          'normal'
+        );
+        render();
+        checkPaymentCompletion();
+      }
+
+      // Quitar un producto de la barra al hacer clic (solo Modo Cliente)
+      function removeProductFromBar(uid) {
+        if (state.isProcessing || state.role !== 'client') return;
+        state.barProducts = state.barProducts.filter((p) => p.uid !== uid);
+        const { total, remaining } = getTotals();
+        if (state.barProducts.length === 0) {
+          setCashierFeedback('Barra sin productos. Arrastrá lo que quieras llevar.', 'normal');
+        } else {
+          setCashierFeedback(`Total actualizado: ${formatMoney(total)} (faltan ${formatMoney(remaining)}).`, 'normal');
+        }
+        render();
+        checkPaymentCompletion();
+      }
+
+      // Agregar billete a la barra (Cliente paga / Cajero arma vuelto)
+      function addBillToBar(denom) {
+        if (state.isProcessing) return;
+        if (!DENOMINATIONS.includes(denom)) return;
+
+        if (state.role === 'client') {
+          if (state.barProducts.length === 0) {
+            soundWarn();
+            setCashierFeedback('Primero arrastrá al menos un producto a la barra antes de pagar.', 'warn');
+            return;
+          }
+
+          if ((state.wallet[denom] || 0) <= 0) {
+            soundWarn();
+            setCashierFeedback(`No te quedan billetes de ${formatMoney(denom)}. Usá otro o recargá tu billetera.`, 'warn');
+            return;
+          }
+
+          state.showChangeInMoneyZone = false;
+          state.wallet[denom] -= 1;
+          state.barBills.push({ uid: state.nextUid++, denom });
+          soundBill();
+
+          const { total, paid, remaining } = getTotals();
+          if (paid < total) {
+            setCashierFeedback(
+              `Recibí ${formatMoney(paid)} de ${formatMoney(total)}. Faltan ${formatMoney(remaining)}.`,
+              'normal'
+            );
+          }
+
+          render();
+          checkPaymentCompletion();
+          return;
+        }
+
+        // Modo Cajero: agregar billete al vuelto en barra
+        if ((state.register[denom] || 0) <= 0) {
+          soundWarn();
+          setCashierFeedback(`No te quedan billetes de ${formatMoney(denom)} en la caja. Usá otro o recargá la caja.`, 'warn');
+          return;
+        }
+
+        state.exactPaymentSelected = false;
+        state.register[denom] -= 1;
+        state.cashierChangeBills.push({ uid: state.nextUid++, denom });
+        soundBill();
+
+        const { givenChange } = getCashierTotals();
+        setCashierFeedback(
+          `Pusiste ${formatMoney(givenChange)} de vuelto en la barra. Cuando esté listo, tocá "Entregar vuelto".`,
+          'normal'
+        );
+        render();
+      }
+
+      // Seleccionar "Pago justo ($0)" en Modo Cajero
+      function selectExactPayment() {
+        if (state.isProcessing || state.role !== 'cashier') return;
+
+        // Devolver cualquier billete previo a la caja
+        for (const bill of state.cashierChangeBills) {
+          state.register[bill.denom] = (state.register[bill.denom] || 0) + 1;
+        }
+        state.cashierChangeBills = [];
+        state.exactPaymentSelected = true;
+        soundBill();
+        setCashierFeedback(
+          'Elegiste "Pago justo ($0)" (sin vuelto). Tocá "Entregar vuelto" para confirmar.',
+          'normal'
+        );
+        render();
+      }
+
+      // Quitar la ficha de "Pago justo ($0)" de la barra
+      function removeExactPayment() {
+        if (state.isProcessing || state.role !== 'cashier') return;
+        state.exactPaymentSelected = false;
+        setCashierFeedback('Sacaste "Pago justo ($0)". Elegí los billetes del vuelto o volvé a elegir Pago justo.', 'normal');
+        render();
+      }
+
+      // Devolver un billete de la barra a la billetera o caja al hacer clic
+      function removeBillFromBar(uid) {
+        if (state.isProcessing) return;
+
+        if (state.role === 'client') {
+          const idx = state.barBills.findIndex((b) => b.uid === uid);
+          if (idx === -1) return;
+          const [bill] = state.barBills.splice(idx, 1);
+          state.wallet[bill.denom] = (state.wallet[bill.denom] || 0) + 1;
+          const { total, remaining } = getTotals();
+          setCashierFeedback(`Retiraste ${formatMoney(bill.denom)}. Faltan ${formatMoney(remaining)} de ${formatMoney(total)}.`, 'normal');
+          render();
+          return;
+        }
+
+        const idx = state.cashierChangeBills.findIndex((b) => b.uid === uid);
+        if (idx === -1) return;
+        const [bill] = state.cashierChangeBills.splice(idx, 1);
+        state.register[bill.denom] = (state.register[bill.denom] || 0) + 1;
+        const { givenChange } = getCashierTotals();
+        setCashierFeedback(`Sacaste ${formatMoney(bill.denom)}. Vuelto en barra: ${formatMoney(givenChange)}.`, 'normal');
+        render();
+      }
+
+      // Verificar si el pago igualó o superó el monto requerido (Modo Cliente)
+      function checkPaymentCompletion() {
+        if (state.role !== 'client') return;
+        const { total, paid } = getTotals();
+        if (total <= 0 || paid < total) return;
+
+        state.isProcessing = true;
+        const changeAmount = paid - total;
+        const changeBills = calculateChange(changeAmount);
+
+        el.checkoutBar.classList.add('paid-flash');
+        soundRegister();
+
+        if (changeAmount === 0) {
+          setCashierFeedback('¡Pago exacto! Procesando compra...', 'success');
+        } else {
+          setCashierFeedback(`¡Pago completado! Preparando tu vuelto de ${formatMoney(changeAmount)}...`, 'success');
+        }
+
+        // Animar la desaparición de productos y billetes en la barra
+        setTimeout(() => {
+          document.querySelectorAll('#barProductsLane .bar-chip, #barBillsLane .bill-token').forEach((node) => {
+            node.classList.add('fading');
+          });
+        }, 260);
+
+        // Vaciar barra y entregar el vuelto en billetes válidos
+        setTimeout(() => {
+          state.barProducts = [];
+          state.barBills = [];
+          state.showChangeInMoneyZone = false;
+          state.lastChange = changeBills;
+          state.lastChangeAmount = changeAmount;
+          state.showChangeInMoneyZone = true;
+          state.salesCount += 1;
+
+          // Los billetes del vuelto regresan automáticamente a la billetera del jugador
+          for (const bill of changeBills) {
+            state.wallet[bill] = (state.wallet[bill] || 0) + 1;
+          }
+
+          state.isProcessing = false;
+          el.checkoutBar.classList.remove('paid-flash');
+
+          if (changeAmount === 0) {
+            setCashierFeedback('¡Listo! Pago exacto, no hay vuelto. ¿Algo más?', 'success');
+          } else {
+            setCashierFeedback(
+              `¡Gracias por tu compra! Te devolví ${formatMoney(changeAmount)} en ${changeBills.length} ${changeBills.length === 1 ? 'billete' : 'billetes'} (ya sumados a tu billetera).`,
+              'success'
+            );
+          }
+
+          render();
+        }, 680);
+      }
+
+      function showWrongChangeOverlay() {
+        el.wrongChangeOverlay.hidden = false;
+      }
+
+      function hideWrongChangeOverlay() {
+        el.wrongChangeOverlay.hidden = true;
+      }
+
+      // Validar el vuelto entregado por el jugador (Modo Cajero)
+      function submitCashierChange() {
+        if (state.isProcessing || state.role !== 'cashier') return;
+        const { total, paid, expectedChange, givenChange } = getCashierTotals();
+
+        if (givenChange < expectedChange) {
+          soundWarn();
+          if (state.exactPaymentSelected) {
+            setCashierFeedback(
+              `¡Ojo! No es pago justo: te pagué ${formatMoney(paid)} por ${formatMoney(total)}. ¡Falta dar vuelto!`,
+              'warn'
+            );
+          } else if (givenChange === 0) {
+            setCashierFeedback(
+              `Todavía no pusiste billetes en la barra. Arrastrá billetes para armar el vuelto.`,
+              'warn'
+            );
+          } else {
+            setCashierFeedback(
+              `Mmm, me falta vuelto. Pusiste ${formatMoney(givenChange)} en la barra. ¡Revisá la cuenta!`,
+              'warn'
+            );
+          }
+          showWrongChangeOverlay();
+          return;
+        }
+
+        if (givenChange > expectedChange) {
+          soundWarn();
+          if (expectedChange === 0) {
+            setCashierFeedback(
+              `¡Ojo! Pagué justo (${formatMoney(paid)} por ${formatMoney(total)}). ¡Elegí 🎯 Pago justo ($0)!`,
+              'warn'
+            );
+          } else {
+            setCashierFeedback(
+              `¡Ojo! Me estás dando vuelto de más (${formatMoney(givenChange)}). Sacá algún billete de la barra.`,
+              'warn'
+            );
+          }
+          showWrongChangeOverlay();
+          return;
+        }
+
+        // ¡Vuelto exacto!
+        state.isProcessing = true;
+        el.checkoutBar.classList.add('paid-flash');
+        soundRegister();
+        launchConfetti();
+
+        if (expectedChange === 0) {
+          setCashierFeedback('¡Genial! Era pago justo ($0 de vuelto). ¡Muchas gracias!', 'success');
+        } else {
+          setCashierFeedback(
+            `¡Perfecto! Recibí mi vuelto exacto de ${formatMoney(expectedChange)}. ¡Muchas gracias!`,
+            'success'
+          );
+        }
+
+        setTimeout(() => {
+          document.querySelectorAll('#barChangeLane .bill-token').forEach((node) => {
+            node.classList.add('fading');
+          });
+        }, 280);
+
+        setTimeout(() => {
+          // El pago del cliente entra a la caja registradora
+          for (const denom of state.customerPayment) {
+            state.register[denom] = (state.register[denom] || 0) + 1;
+          }
+          state.cashierChangeBills = [];
+          state.exactPaymentSelected = false;
+          state.cashierSalesCount += 1;
+          state.isProcessing = false;
+          el.checkoutBar.classList.remove('paid-flash');
+          startNewCustomer();
+        }, 1050);
+      }
+
+      // Vaciar barra manualmente (devolviendo los billetes no usados a la billetera o caja)
+      function clearBar() {
+        if (state.isProcessing) return;
+
+        if (state.role === 'client') {
+          for (const bill of state.barBills) {
+            state.wallet[bill.denom] = (state.wallet[bill.denom] || 0) + 1;
+          }
+          state.barProducts = [];
+          state.barBills = [];
+          state.showChangeInMoneyZone = false;
+          setCashierFeedback('Vacié la barra y te devolví los billetes que habías puesto.', 'normal');
+          render();
+          return;
+        }
+
+        for (const bill of state.cashierChangeBills) {
+          state.register[bill.denom] = (state.register[bill.denom] || 0) + 1;
+        }
+        state.cashierChangeBills = [];
+        state.exactPaymentSelected = false;
+        setCashierFeedback('Vaciaste la barra y los billetes volvieron a tu caja registradora.', 'normal');
+        render();
+      }
+
+      // Recargar billetera o caja registradora con el stock inicial
+      function refillMoney() {
+        if (state.isProcessing) return;
+        soundBill();
+        if (state.role === 'client') {
+          state.wallet = { ...INITIAL_WALLET };
+          setCashierFeedback('¡Billetera recargada! Ya tenés billetes listos para comprar.', 'normal');
+        } else {
+          state.register = { ...INITIAL_REGISTER };
+          setCashierFeedback('¡Caja recargada! Tenés billetes frescos para dar vuelto.', 'normal');
+        }
+        render();
+      }
+
+      // Cambiar entre Modo Cliente y Modo Cajero
+      function setRole(newRole) {
+        if (state.isProcessing || state.role === newRole) return;
+
+        // Devolver billetes en barra antes de cambiar de rol para no perder stock
+        if (state.role === 'client') {
+          for (const bill of state.barBills) {
+            state.wallet[bill.denom] = (state.wallet[bill.denom] || 0) + 1;
+          }
+          state.barBills = [];
+        } else {
+          for (const bill of state.cashierChangeBills) {
+            state.register[bill.denom] = (state.register[bill.denom] || 0) + 1;
+          }
+          state.cashierChangeBills = [];
+        }
+
+        state.role = newRole;
+        const isClient = newRole === 'client';
+
+        el.btnRoleClient.classList.toggle('active', isClient);
+        el.btnRoleClient.setAttribute('aria-pressed', String(isClient));
+        el.btnRoleCashier.classList.toggle('active', !isClient);
+        el.btnRoleCashier.setAttribute('aria-pressed', String(!isClient));
+
+        el.svgCashier.style.display = isClient ? '' : 'none';
+        el.svgCustomer.style.display = isClient ? 'none' : '';
+
+        if (isClient) {
+          el.brandIcon.textContent = '🛒';
+          el.brandSubtitle.textContent = 'Arrastrá productos y billetes a la barra central para comprar y recibir vuelto';
+          el.btnRefill.textContent = '💵 Recargar billetera';
+          el.npcTitle.textContent = 'Vendedor / Cajero';
+          el.trayTitle.textContent = 'Vuelto del vendedor';
+          el.productsTitle.textContent = 'Productos básicos';
+          el.productsHint.textContent = 'Arrastrá o hacé clic';
+          el.barTitle.textContent = 'Barra central — Mostrador de caja';
+          el.barHint.textContent = 'Soltá aquí productos y billetes';
+          el.barHint.hidden = false;
+          el.statLabel1.textContent = 'Total productos';
+          el.statLabel2.textContent = 'Pagado en barra';
+          el.statLabel3.textContent = 'Falta pagar';
+          el.walletTitle.textContent = 'Tu billetera (denominaciones válidas)';
+          el.customerOrderSummary.hidden = true;
+          el.barActions.hidden = true;
+
+          const { total, remaining } = getTotals();
+          if (state.barProducts.length === 0) {
+            setCashierFeedback('¡Hola! Arrastrá productos a la barra central para empezar.', 'normal');
+          } else {
+            setCashierFeedback(`Tenés productos por ${formatMoney(total)} (faltan ${formatMoney(remaining)}).`, 'normal');
+          }
+          render();
+        } else {
+          el.brandIcon.textContent = '🏪';
+          el.brandSubtitle.textContent = 'Atendé al cliente, calculá el vuelto y arrastrá los billetes desde tu caja';
+          el.btnRefill.textContent = '💵 Recargar caja';
+          el.npcTitle.textContent = 'Cliente en caja';
+          el.trayTitle.textContent = 'El cliente pagó con';
+          el.productsTitle.textContent = 'Compra del cliente';
+          el.productsHint.textContent = 'Pedido actual';
+          el.barTitle.textContent = 'Barra central — Tu vuelto para el cliente';
+          el.barHint.textContent = '';
+          el.barHint.hidden = true;
+          el.statLabel1.textContent = 'Total compra';
+          el.statLabel2.textContent = 'Pagó el cliente';
+          el.statLabel3.textContent = 'Vuelto en barra';
+          el.walletTitle.textContent = 'Tu caja registradora (denominaciones válidas)';
+          el.customerOrderSummary.hidden = false;
+          el.barActions.hidden = false;
+
+          if (state.customerProducts.length === 0) {
+            startNewCustomer();
+          } else {
+            const { total, paid } = getCashierTotals();
+            setCashierFeedback(
+              `¡Hola! Llevo ${state.customerProducts.length} ${state.customerProducts.length === 1 ? 'producto' : 'productos'} por ${formatMoney(total)} y te pago con ${formatMoney(paid)}. ¿Me das el vuelto o es pago justo?`,
+              'normal'
+            );
+            render();
+          }
+        }
+      }
+
+      // Renderizado del panel superior derecho (Catálogo en Modo Cliente / Pedido en Modo Cajero)
+      function renderProductsPanel() {
+        el.productGrid.innerHTML = '';
+
+        if (state.role === 'client') {
+          PRODUCTS.forEach((product) => {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.draggable = true;
+            card.setAttribute('role', 'button');
+            card.setAttribute('tabindex', '0');
+            card.setAttribute('aria-label', `Agregar ${product.name}, ${formatMoney(product.price)}`);
+            card.innerHTML = `
+              <span class="product-emoji" aria-hidden="true">${product.emoji}</span>
+              <span class="product-name">${product.name}</span>
+              <span class="product-price">${formatMoney(product.price)}</span>
+            `;
+
+            attachDraggable(card, { type: 'product', id: product.id }, () => !state.isProcessing);
+
+            card.addEventListener('click', () => addProductToBar(product.id));
+            card.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                addProductToBar(product.id);
+              }
+            });
+
+            el.productGrid.appendChild(card);
+          });
+          return;
+        }
+
+        // Modo Cajero: mostrar los productos que eligió el cliente
+        state.customerProducts.forEach((product) => {
+          const card = document.createElement('div');
+          card.className = 'product-card readonly';
+          card.innerHTML = `
+            <span class="product-emoji" aria-hidden="true">${product.emoji}</span>
+            <span class="product-name">${product.name}</span>
+            <span class="product-price">${formatMoney(product.price)}</span>
+          `;
+          el.productGrid.appendChild(card);
+        });
+
+        const { total } = getCashierTotals();
+        const pricesList = state.customerProducts.map((p) => formatMoney(p.price)).join(' + ');
+        el.customerOrderText.innerHTML =
+          state.customerProducts.length > 1
+            ? `Suma: ${pricesList} = <strong>${formatMoney(total)}</strong>`
+            : `Total del pedido: <strong>${formatMoney(total)}</strong>`;
+      }
+
+      // Renderizado completo reactivo
+      function render() {
+        const isClient = state.role === 'client';
+        renderProductsPanel();
+
+        if (isClient) {
+          const { total, paid, remaining } = getTotals();
+
+          // Contadores
+          el.statTotal.textContent = formatMoney(total);
+          el.statPaid.textContent = formatMoney(paid);
+          el.statRemaining.textContent = formatMoney(remaining);
+          el.statRemaining.className = 'stat-value ' + (total > 0 && remaining === 0 ? 'done' : 'remaining');
+          el.salesCounter.textContent = `Compras: ${state.salesCount}`;
+
+          // Zonas del mostrador: PRODUCTOS (izq) y DINERO (der); VUELTO oculto en Modo Cliente
+          el.productsDropzone.hidden = false;
+          el.changeDropzone.hidden = true;
+
+          const hasProducts = state.barProducts.length > 0;
+          el.productsPlaceholder.hidden = hasProducts;
+          el.barProductsLane.hidden = !hasProducts;
+
+          el.barProductsLane.innerHTML = '';
+          if (hasProducts) {
+            const label = document.createElement('span');
+            label.className = 'lane-label';
+            label.textContent = 'Productos:';
+            el.barProductsLane.appendChild(label);
+
+            state.barProducts.forEach((item) => {
+              const chip = document.createElement('button');
+              chip.type = 'button';
+              chip.className = 'bar-chip';
+              chip.title = 'Clic para quitar de la barra';
+              chip.innerHTML = `
+                <span>${item.emoji} ${item.name}</span>
+                <span class="chip-price">${formatMoney(item.price)}</span>
+                <span class="chip-remove" aria-hidden="true">✕</span>
+              `;
+              chip.addEventListener('click', () => removeProductFromBar(item.uid));
+              el.barProductsLane.appendChild(chip);
+            });
+          }
+
+          const hasBills = state.barBills.length > 0;
+          const showingChange = !hasBills && state.showChangeInMoneyZone && state.lastChangeAmount !== null;
+          el.moneyDropzone.classList.toggle('showing-change', showingChange);
+          el.moneyPlaceholder.innerHTML =
+            '<span class="dropzone-title">DINERO</span><span>Arrastrá <strong>billetes</strong> aquí para pagar.</span>';
+          el.moneyPlaceholder.hidden = hasBills || showingChange;
+          el.barBillsLane.hidden = !(hasBills || showingChange);
+
+          el.barBillsLane.innerHTML = '';
+          if (hasBills) {
+            const label = document.createElement('span');
+            label.className = 'lane-label';
+            label.textContent = 'Dinero:';
+            el.barBillsLane.appendChild(label);
+
+            state.barBills.forEach((bill) => {
+              const token = document.createElement('button');
+              token.type = 'button';
+              token.className = `bill-token bill-${bill.denom}`;
+              token.title = 'Clic para retirar billete';
+              token.innerHTML = `<span>💵 ${formatMoney(bill.denom)}</span><span style="font-size:0.75rem;opacity:0.7">✕</span>`;
+              token.addEventListener('click', () => removeBillFromBar(bill.uid));
+              el.barBillsLane.appendChild(token);
+            });
+          } else if (showingChange) {
+            const label = document.createElement('span');
+            label.className = 'lane-label change-label';
+            label.textContent =
+              state.lastChangeAmount === 0
+                ? 'Vuelto:'
+                : `Tu vuelto (${formatMoney(state.lastChangeAmount)}):`;
+            el.barBillsLane.appendChild(label);
+
+            if (state.lastChangeAmount === 0) {
+              const exactBadge = document.createElement('span');
+              exactBadge.className = 'bill-token bill-0';
+              exactBadge.textContent = '🎯 $0 — Pago justo';
+              el.barBillsLane.appendChild(exactBadge);
+            } else {
+              state.lastChange.forEach((denom) => {
+                const token = document.createElement('span');
+                token.className = `bill-token bill-${denom}`;
+                token.textContent = `💵 ${formatMoney(denom)}`;
+                el.barBillsLane.appendChild(token);
+              });
+            }
+          }
+
+          // Bandeja de vuelto del vendedor
+          el.changeBills.innerHTML = '';
+          if (state.lastChangeAmount === null) {
+            el.changeTotalLabel.textContent = '';
+            el.changeBills.innerHTML = '<span class="empty-note">Todavía no hay vuelto pendiente.</span>';
+          } else if (state.lastChangeAmount === 0) {
+            el.changeTotalLabel.textContent = '$0 (Exacto)';
+            el.changeBills.innerHTML = '<span class="empty-note">Pago exacto, sin vuelto.</span>';
+          } else {
+            el.changeTotalLabel.textContent = formatMoney(state.lastChangeAmount);
+            state.lastChange.forEach((denom) => {
+              const mini = document.createElement('span');
+              mini.className = `bill-token mini bill-${denom}`;
+              mini.textContent = `💵 ${formatMoney(denom)}`;
+              el.changeBills.appendChild(mini);
+            });
+          }
+        } else {
+          // Modo Cajero
+          const { total, paid, expectedChange, givenChange } = getCashierTotals();
+
+          el.statTotal.textContent = formatMoney(total);
+          el.statPaid.textContent = formatMoney(paid);
+          el.statRemaining.textContent = state.exactPaymentSelected
+            ? '$0 (Pago justo)'
+            : formatMoney(givenChange);
+          el.statRemaining.className =
+            'stat-value ' +
+            (givenChange === expectedChange && (givenChange > 0 || state.exactPaymentSelected) ? 'done' : 'remaining');
+          el.salesCounter.textContent = `Ventas: ${state.cashierSalesCount}`;
+
+          // En Modo Cajero: arriba PRODUCTOS (izq) y DINERO del cliente (der); abajo VUELTO (dropzone)
+          el.productsDropzone.hidden = false;
+          el.changeDropzone.hidden = false;
+          el.moneyDropzone.classList.remove('showing-change');
+
+          const hasCustomerProducts = state.customerProducts.length > 0;
+          el.productsPlaceholder.hidden = hasCustomerProducts;
+          el.barProductsLane.hidden = !hasCustomerProducts;
+          el.barProductsLane.innerHTML = '';
+          if (hasCustomerProducts) {
+            const label = document.createElement('span');
+            label.className = 'lane-label';
+            label.textContent = 'Productos:';
+            el.barProductsLane.appendChild(label);
+
+            state.customerProducts.forEach((item) => {
+              const chip = document.createElement('span');
+              chip.className = 'bar-chip readonly';
+              chip.innerHTML = `
+                <span>${item.emoji} ${item.name}</span>
+                <span class="chip-price">${formatMoney(item.price)}</span>
+              `;
+              el.barProductsLane.appendChild(chip);
+            });
+          }
+
+          // Billetes con los que pagó el cliente (en el rectángulo derecho DINERO)
+          const hasCustomerPayment = state.customerPayment.length > 0;
+          el.moneyPlaceholder.hidden = hasCustomerPayment;
+          el.barBillsLane.hidden = !hasCustomerPayment;
+          el.barBillsLane.innerHTML = '';
+          if (hasCustomerPayment) {
+            const label = document.createElement('span');
+            label.className = 'lane-label';
+            label.textContent = 'Pagó:';
+            el.barBillsLane.appendChild(label);
+
+            state.customerPayment.forEach((denom) => {
+              const token = document.createElement('span');
+              token.className = `bill-token bill-${denom}`;
+              token.textContent = `💵 ${formatMoney(denom)}`;
+              el.barBillsLane.appendChild(token);
+            });
+          }
+
+          // Rectángulo inferior VUELTO (dropzone del cajero)
+          const hasChangeContent = state.cashierChangeBills.length > 0 || state.exactPaymentSelected;
+          el.changePlaceholder.hidden = hasChangeContent;
+          el.barChangeLane.hidden = !hasChangeContent;
+
+          el.barChangeLane.innerHTML = '';
+          if (state.exactPaymentSelected) {
+            const label = document.createElement('span');
+            label.className = 'lane-label';
+            label.textContent = 'Vuelto:';
+            el.barChangeLane.appendChild(label);
+
+            const token = document.createElement('button');
+            token.type = 'button';
+            token.className = 'bill-token bill-0';
+            token.title = 'Clic para quitar Pago justo';
+            token.innerHTML = '<span>🎯 $0 — Pago justo</span><span style="font-size:0.75rem;opacity:0.7">✕</span>';
+            token.addEventListener('click', removeExactPayment);
+            el.barChangeLane.appendChild(token);
+          } else if (state.cashierChangeBills.length > 0) {
+            const label = document.createElement('span');
+            label.className = 'lane-label';
+            label.textContent = 'Vuelto:';
+            el.barChangeLane.appendChild(label);
+
+            state.cashierChangeBills.forEach((bill) => {
+              const token = document.createElement('button');
+              token.type = 'button';
+              token.className = `bill-token bill-${bill.denom}`;
+              token.title = 'Clic para devolver billete a la caja';
+              token.innerHTML = `<span>💵 ${formatMoney(bill.denom)}</span><span style="font-size:0.75rem;opacity:0.7">✕</span>`;
+              token.addEventListener('click', () => removeBillFromBar(bill.uid));
+              el.barChangeLane.appendChild(token);
+            });
+          }
+
+          // Pista opcional
+          el.cashierHintPill.hidden = !state.showCashierHint;
+          if (state.showCashierHint) {
+            el.cashierHintPill.textContent =
+              expectedChange === 0
+                ? `💡 Pista: ${formatMoney(paid)} − ${formatMoney(total)} = $0 (¡Pago justo!)`
+                : `💡 Pista: ${formatMoney(paid)} − ${formatMoney(total)} = ${formatMoney(expectedChange)}`;
+          }
+          el.btnCashierHint.textContent = state.showCashierHint ? '🙈 Ocultar pista' : '💡 Ver pista';
+          el.btnSubmitChange.textContent = '✅ Entregar vuelto';
+
+          // Bandeja del cliente: billetes con los que pagó
+          el.changeBills.innerHTML = '';
+          el.changeTotalLabel.textContent = formatMoney(paid);
+          state.customerPayment.forEach((denom) => {
+            const mini = document.createElement('span');
+            mini.className = `bill-token mini bill-${denom}`;
+            mini.textContent = `💵 ${formatMoney(denom)}`;
+            el.changeBills.appendChild(mini);
+          });
+        }
+
+        // Billetera (Modo Cliente) o Caja registradora (Modo Cajero)
+        const moneyStore = isClient ? state.wallet : state.register;
+        const qtyPrefix = isClient ? 'Tenés' : 'En caja';
+        let storeTotal = 0;
+        el.walletGrid.innerHTML = '';
+        el.walletGrid.classList.toggle('cashier-mode', !isClient);
+
+        // En Modo Cajero, agregar la ficha de "$0 — Pago justo" para niños
+        if (!isClient) {
+          const exactCard = document.createElement('div');
+          exactCard.className = 'wallet-bill bill-0';
+          exactCard.draggable = !state.isProcessing;
+          exactCard.setAttribute('role', 'button');
+          exactCard.setAttribute('tabindex', '0');
+          exactCard.setAttribute('aria-label', 'Pago justo, cero pesos de vuelto');
+          exactCard.innerHTML = `
+            <div class="wallet-bill-top">
+              <span>Sin vuelto</span>
+              <span>🎯</span>
+            </div>
+            <div class="wallet-bill-amount">$0</div>
+            <div class="wallet-bill-qty">Pago justo</div>
+          `;
+
+          attachDraggable(exactCard, { type: 'exact' }, () => !state.isProcessing);
+
+          exactCard.addEventListener('click', selectExactPayment);
+          exactCard.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              selectExactPayment();
+            }
+          });
+
+          el.walletGrid.appendChild(exactCard);
+        }
+        DENOMINATIONS.forEach((denom) => {
+          const qty = moneyStore[denom] || 0;
+          storeTotal += denom * qty;
+
+          const card = document.createElement('div');
+          card.className = `wallet-bill bill-${denom}` + (qty <= 0 ? ' disabled' : '');
+          card.draggable = qty > 0 && !state.isProcessing;
+          card.setAttribute('role', 'button');
+          card.setAttribute('tabindex', qty > 0 ? '0' : '-1');
+          card.setAttribute('aria-label', `Billete de ${formatMoney(denom)}, disponibles: ${qty}`);
+          card.innerHTML = `
+            <div class="wallet-bill-top">
+              <span>Billete</span>
+              <span>💵</span>
+            </div>
+            <div class="wallet-bill-amount">${formatMoney(denom)}</div>
+            <div class="wallet-bill-qty">${qtyPrefix}: ${qty}</div>
+          `;
+
+          attachDraggable(card, { type: 'bill', denom }, () => qty > 0 && !state.isProcessing);
+
+          card.addEventListener('click', () => {
+            if (qty > 0) addBillToBar(denom);
+          });
+
+          card.addEventListener('keydown', (e) => {
+            if (qty > 0 && (e.key === 'Enter' || e.key === ' ')) {
+              e.preventDefault();
+              addBillToBar(denom);
+            }
+          });
+
+          el.walletGrid.appendChild(card);
+        });
+
+        el.walletBalance.textContent = (isClient ? 'Saldo: ' : 'En caja: ') + formatMoney(storeTotal);
+      }
+
+      // Manejo unificado de Drag & Drop por zona (PRODUCTOS vs DINERO, Mouse HTML5 + Touch)
+      let activeDragPayload = null;
+
+      function isPayloadAcceptedByZone(payload, zoneType) {
+        if (!payload) return false;
+        if (zoneType === 'products') {
+          return payload.type === 'product' && state.role === 'client';
+        }
+        if (zoneType === 'money') {
+          return payload.type === 'bill' && state.role === 'client';
+        }
+        if (zoneType === 'change') {
+          return (payload.type === 'bill' || payload.type === 'exact') && state.role === 'cashier';
+        }
+        return false;
+      }
+
+      function handleDropPayload(payload, zoneType) {
+        if (!payload || state.isProcessing) return;
+        if (!isPayloadAcceptedByZone(payload, zoneType)) return;
+        if (payload.type === 'product') {
+          addProductToBar(payload.id);
+        } else if (payload.type === 'bill') {
+          addBillToBar(Number(payload.denom));
+        } else if (payload.type === 'exact') {
+          selectExactPayment();
+        }
+      }
+
+      function isPointOverElement(targetEl, clientX, clientY) {
+        if (!targetEl || targetEl.hidden) return false;
+        const rect = targetEl.getBoundingClientRect();
+        return (
+          rect.width > 0 &&
+          rect.height > 0 &&
+          clientX >= rect.left &&
+          clientX <= rect.right &&
+          clientY >= rect.top &&
+          clientY <= rect.bottom
+        );
+      }
+
+      function getTargetZoneForPayload(payload) {
+        if (payload.type === 'product') return { el: el.productsDropzone, type: 'products' };
+        if (state.role === 'cashier') return { el: el.changeDropzone, type: 'change' };
+        return { el: el.moneyDropzone, type: 'money' };
+      }
+
+      function attachDraggable(node, payload, canDrag) {
+        // Desktop HTML5 Drag & Drop
+        node.addEventListener('dragstart', (e) => {
+          if (!canDrag()) {
+            e.preventDefault();
+            return;
+          }
+          activeDragPayload = payload;
+          node.classList.add('dragging');
+          const serialized = JSON.stringify(payload);
+          e.dataTransfer.effectAllowed = 'copyMove';
+          e.dataTransfer.setData('application/json', serialized);
+          e.dataTransfer.setData('text/plain', serialized);
+        });
+
+        node.addEventListener('dragend', () => {
+          node.classList.remove('dragging');
+          activeDragPayload = null;
+          el.productsDropzone.classList.remove('drag-over');
+          el.moneyDropzone.classList.remove('drag-over');
+          el.changeDropzone.classList.remove('drag-over');
+        });
+
+        // Touch Drag & Drop (tablets y teléfonos)
+        let touchGhost = null;
+        let startX = 0;
+        let startY = 0;
+        let isTouchDragging = false;
+
+        node.addEventListener('touchstart', (e) => {
+          if (!canDrag() || e.touches.length !== 1) return;
+          const t = e.touches[0];
+          startX = t.clientX;
+          startY = t.clientY;
+          isTouchDragging = false;
+        }, { passive: true });
+
+        node.addEventListener('touchmove', (e) => {
+          if (!canDrag() || e.touches.length !== 1) return;
+          const t = e.touches[0];
+          const dx = t.clientX - startX;
+          const dy = t.clientY - startY;
+
+          if (!isTouchDragging && Math.hypot(dx, dy) > 8) {
+            isTouchDragging = true;
+            node.classList.add('dragging');
+            const rect = node.getBoundingClientRect();
+            touchGhost = node.cloneNode(true);
+            touchGhost.classList.add('drag-ghost');
+            touchGhost.style.width = rect.width + 'px';
+            document.body.appendChild(touchGhost);
+          }
+
+          if (isTouchDragging && touchGhost) {
+            e.preventDefault();
+            touchGhost.style.left = t.clientX + 'px';
+            touchGhost.style.top = t.clientY + 'px';
+            const target = getTargetZoneForPayload(payload);
+            target.el.classList.toggle('drag-over', isPointOverElement(target.el, t.clientX, t.clientY));
+          }
+        }, { passive: false });
+
+        function endTouchDrag(e) {
+          if (!isTouchDragging) return;
+          if (touchGhost) {
+            touchGhost.remove();
+            touchGhost = null;
+          }
+          node.classList.remove('dragging');
+          el.productsDropzone.classList.remove('drag-over');
+          el.moneyDropzone.classList.remove('drag-over');
+          el.changeDropzone.classList.remove('drag-over');
+          isTouchDragging = false;
+
+          const t = e.changedTouches && e.changedTouches[0];
+          const target = getTargetZoneForPayload(payload);
+          if (t && isPointOverElement(target.el, t.clientX, t.clientY)) {
+            e.preventDefault();
+            handleDropPayload(payload, target.type);
+          }
+        }
+
+        node.addEventListener('touchend', endTouchDrag);
+        node.addEventListener('touchcancel', () => {
+          if (touchGhost) {
+            touchGhost.remove();
+            touchGhost = null;
+          }
+          node.classList.remove('dragging');
+          el.productsDropzone.classList.remove('drag-over');
+          el.moneyDropzone.classList.remove('drag-over');
+          el.changeDropzone.classList.remove('drag-over');
+          isTouchDragging = false;
+        });
+      }
+
+      // Configurar cada zona de drop de forma independiente (PRODUCTOS y DINERO)
+      function bindDropzone(zoneEl, zoneType) {
+        let depth = 0;
+
+        zoneEl.addEventListener('dragenter', (e) => {
+          if (!isPayloadAcceptedByZone(activeDragPayload, zoneType)) return;
+          e.preventDefault();
+          depth += 1;
+          zoneEl.classList.add('drag-over');
+        });
+
+        zoneEl.addEventListener('dragover', (e) => {
+          if (!isPayloadAcceptedByZone(activeDragPayload, zoneType)) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'copy';
+        });
+
+        zoneEl.addEventListener('dragleave', () => {
+          depth = Math.max(0, depth - 1);
+          if (depth === 0) {
+            zoneEl.classList.remove('drag-over');
+          }
+        });
+
+        zoneEl.addEventListener('drop', (e) => {
+          e.preventDefault();
+          depth = 0;
+          zoneEl.classList.remove('drag-over');
+          if (state.isProcessing) return;
+
+          const raw =
+            e.dataTransfer.getData('application/json') ||
+            e.dataTransfer.getData('text/plain');
+
+          if (raw) {
+            try {
+              handleDropPayload(JSON.parse(raw), zoneType);
+              activeDragPayload = null;
+              return;
+            } catch (_) {
+              // Fallback al payload en memoria
+            }
+          }
+          if (activeDragPayload) {
+            handleDropPayload(activeDragPayload, zoneType);
+            activeDragPayload = null;
+          }
+        });
+      }
+
+      bindDropzone(el.productsDropzone, 'products');
+      bindDropzone(el.moneyDropzone, 'money');
+      bindDropzone(el.changeDropzone, 'change');
+
+      // Controles superiores y acciones de caja
+      el.btnRoleClient.addEventListener('click', () => setRole('client'));
+      el.btnRoleCashier.addEventListener('click', () => setRole('cashier'));
+      el.btnClearBar.addEventListener('click', clearBar);
+      el.btnRefill.addEventListener('click', refillMoney);
+      el.btnNextCustomer.addEventListener('click', startNewCustomer);
+      el.btnSubmitChange.addEventListener('click', submitCashierChange);
+      el.btnCashierHint.addEventListener('click', () => {
+        state.showCashierHint = !state.showCashierHint;
+        render();
+      });
+      el.btnSound.addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        el.btnSound.setAttribute('aria-pressed', String(state.soundEnabled));
+        el.btnSound.textContent = state.soundEnabled ? '🔊 Sonido: ON' : '🔇 Sonido: OFF';
+      });
+      el.wrongChangeOverlay.addEventListener('click', hideWrongChangeOverlay);
+      document.addEventListener('keydown', (e) => {
+        if (!el.wrongChangeOverlay.hidden && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          hideWrongChangeOverlay();
+        }
+      });
+
+      // Inicialización
+      render();
+    })();
+  </script>
+</body>
+</html>
