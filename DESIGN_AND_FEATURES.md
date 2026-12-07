@@ -1,6 +1,6 @@
 # Supermercado Interactivo — Design Reference & Functionalities
 
-A single-file (`supermercado_interactivo_caja_y_vuelto.html`), zero-dependency educational web app in **Spanish (es-AR)** designed to help kids practice shopping, adding prices, paying with bills, and calculating change—from both sides of the counter.
+A single-file (`index.html`), zero-dependency educational web app in **Spanish (es-AR)** designed to help kids practice shopping, adding prices, paying with bills, and calculating change—from both sides of the counter.
 
 ---
 
